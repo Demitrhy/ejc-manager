@@ -1,0 +1,177 @@
+.sistema {
+  --altura-topo: 70px;
+  --largura-menu: 242px;
+  --menu-fundo: #103f36;
+  --menu-hover: #21594d;
+  --menu-letra: #e9f4ec;
+  --menu-grupo: #afcec2;
+  min-height: 100dvh;
+  padding-top: var(--altura-topo);
+  background: var(--menu-fundo);
+}
+.sistema.compacto { --largura-menu: 76px; }
+.barra-sistema, .identidade, .acoes-sistema, .alternar-lateral, .sinal-previa,
+.barra-sistema .abrir-tour, #menu-lateral :is(h2,a,button) { display:flex; align-items:center; }
+.barra-sistema {
+  background: var(--menu-fundo); position:fixed; inset:0 0 auto; height:var(--altura-topo);
+  padding: 0 clamp(18px,2.4vw,43px) 0 17px; color:white; gap:18px; z-index:13;
+}
+.barra-sistema a { text-decoration: none; color: inherit; }
+.barra-sistema .identidade { gap:6px; white-space:nowrap; font-weight:820; letter-spacing:-.05em; font-size:24px; }
+.identidade span { color: #eec680; font-weight:510; }
+.identidade img { width:39px; height:39px; margin-right:5px; padding:5px; border-radius:11px; background:#fffaf0; }
+.nome-paroquia { color:#dcebe4; padding-left:20px; border-left:1px solid #ffffff38; font-size:13px; font-weight:550; }
+.acoes-sistema { margin-left:auto; flex-shrink:0; gap:24px; }
+.barra-sistema .abrir-tour {
+  min-height:38px; padding:0 14px; border-radius:10px; border:1px solid #cee6d94d;
+  color:white; background:#ffffff09; font-weight:720; font-size:13px; gap:7px;
+}
+.barra-sistema .abrir-tour span { margin-left:-3px; }
+.barra-sistema .abrir-tour:is(:hover,[aria-expanded=true]), .alternar-lateral:hover { background:#ffffff1c; }
+.sinal-previa { font-size:12px; font-weight:620; color:#f7f9ec; white-space:pre; }
+.sinal-previa i { width:7px; height:7px; border-radius:50%; background:#ffc26d; margin-right:8px; }
+.alternar-lateral {
+  justify-content:center; border-radius:10px; width:42px; height:42px; flex-shrink:0;
+  background:#ffffff0d; color:#fff;
+}
+.sistema :is(.barra-sistema,#menu-lateral) :focus-visible { outline:3px solid #f5bf69; outline-offset:1px; }
+.alternar-lateral.movel, .fundo-menu { display:none; }
+
+#menu-lateral {
+  position: fixed; z-index:12; left:0; top:var(--altura-topo); bottom:0;
+  width:var(--largura-menu); display:flex; flex-direction:column; padding: 8px 13px 17px;
+  color:var(--menu-letra); background:var(--menu-fundo); overflow-y:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:#558377 transparent;
+}
+#menu-lateral > .alternar-lateral.desktop {
+  width:42px; height:42px; min-height:42px; margin:0 0 8px; padding:0;
+  justify-content:center; border-radius:10px; background:#ffffff0d; color:#fff;
+}
+#menu-lateral > .alternar-lateral.desktop:hover { background:#ffffff1c; }
+#menu-lateral section { padding: 9px 0 12px; }
+#menu-lateral h2 {
+  font: 760 10px/1.4 Manrope,sans-serif; letter-spacing:.14em; text-transform:uppercase;
+  color: var(--menu-grupo); margin: 2px 13px 10px; gap:8px;
+}
+#menu-lateral :is(a,button) {
+  gap:12px; width:100%; min-height:44px; margin-bottom:3px; padding:10px 13px;
+  line-height:1.45; font-weight:645; font-size:13.5px; border-radius:10px;
+  text-align:left; text-decoration:none; color:inherit;
+}
+#menu-lateral :is(a,button) svg { opacity:.88; }
+#menu-lateral :is(a,button):hover { background-color:var(--menu-hover); color:white; }
+#menu-lateral a[aria-current] { color:#0d493c; background:#fcfbf2; font-weight:790; }
+#menu-lateral a[aria-current] svg { opacity:1; stroke-width:2.15; }
+#menu-lateral .fim-menu { border-top: 1px solid #d1ecd826; padding-top:12px; margin-top:auto; color:#d8eae1; }
+#menu-lateral .fim-menu :is(a,button) { margin:0; }
+#menu-lateral .fim-menu .acesso-equipe { background:#235a4d; }
+.conteudo-sistema {
+  min-height:calc(100dvh - var(--altura-topo)); margin-left:var(--largura-menu); min-width:0;
+  border-top-left-radius:24px; background:#fafaf6; display:flow-root; container-type:inline-size;
+}
+.conteudo-sistema:has(.gestao) { background:#f5f7f4; }
+.conteudo-sistema :is(.gestao,.portal) { min-height:calc(100dvh - var(--altura-topo)); border-top-left-radius:inherit; }
+.sistema .conteudo-sistema .pagina {
+  padding-top:clamp(20px,2vw,34px); width:min(1240px, 93%);
+}
+
+.conteudo-sistema > .portal { padding-top:25px; }
+.conteudo-sistema .aparelho .portal { padding:0; min-height:auto; }
+#cadastros-recentes { scroll-margin-top:calc(var(--altura-topo) + 46px); }
+
+.sistema .gestao main { padding-top:24px; }
+.sistema main { scroll-margin-top:calc(var(--altura-topo) + 15px); }
+@media(min-width:761px) {
+  .sistema.compacto #menu-lateral { padding-inline:11px; }
+  .sistema.compacto #menu-lateral > .alternar-lateral.desktop { align-self:center; }
+  .sistema.compacto #menu-lateral section + section { border-top:1px solid #ffffff24; }
+  .sistema.compacto #menu-lateral :is(a,button) { justify-content:center; }
+  .sistema.compacto #menu-lateral :is(h2,span) { display:none; }
+  .sistema.compacto #menu-lateral svg { width:20px; height:20px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .conteudo-sistema { transition:margin-left .19s ease; }
+    #menu-lateral { transition: width .19s ease; }
+  }
+}
+@media (max-height: 785px) and (min-width:761px) {
+  #menu-lateral { padding-block: 2px 10px; }
+  #menu-lateral section { padding-block:6px; }
+  #menu-lateral h2 { margin-bottom:7px; }
+  #menu-lateral :is(a,button) { min-height:40px; padding-block:8px; }
+  #menu-lateral .fim-menu { padding-top:7px; }
+}
+@media (max-width: 1190px) {
+  .sistema { --largura-menu:220px; }
+  #menu-lateral { padding-inline: 10px; }
+  #menu-lateral :is(a,button) { gap:10px; padding-inline:11px; font-size:13px; }
+  .barra-sistema { gap:14px; }
+  .acoes-sistema { gap:16px; }
+}
+@media(max-width: 990px) {
+  .sinal-previa span { display:none; }
+  .sistema .nome-paroquia { font-size:12px; max-width:213px; padding-left:14px; }
+  .sistema .barra-sistema .abrir-tour span { display:none; }
+}
+@media(max-width: 760px) {
+  .sistema { --largura-menu:0px; --altura-topo:61px; }
+  .barra-sistema { gap:10px; padding-inline:10px 14px; }
+  .barra-sistema .identidade { font-size:21px; gap:4px; }
+  .identidade img { width:32px; height:32px; margin-right:1px; border-radius:9px; padding:4px; }
+  .acoes-sistema { gap:14px; }
+  .sistema .nome-paroquia, .alternar-lateral.desktop, #menu-lateral { display:none; }
+  .alternar-lateral.movel { display:flex; }
+  .sistema.com-gaveta #menu-lateral { display:flex; overscroll-behavior:contain; width:min(84vw,292px); padding-inline:16px; }
+  #menu-lateral :is(a,button) { font-size:14px; padding-inline:14px; }
+  .fundo-menu { display:block; position:fixed; inset: var(--altura-topo) 0 0; background: #112e2870; z-index:11; width:100%; }
+  body:has(.com-gaveta) { overflow:hidden; }
+  .conteudo-sistema { border-radius:0; }
+  .sistema .conteudo-sistema .pagina { padding-top:17px; width:min(92%,686px); }
+
+  .sistema .gestao main { padding:21px 4% 40px; }
+  .sistema.com-gaveta .guia-ejc { display:none; }
+  .sistema.com-gaveta .acoes-sistema { visibility:hidden; }
+}
+@media(max-width: 460px) {
+  .barra-sistema { gap:8px; padding-inline:8px 10px; }
+  .barra-sistema .abrir-tour { padding:0 10px; font-size:12px; gap:5px; }
+  .acoes-sistema { gap:10px; }
+  .sinal-previa { font-size:10px; }
+  .sinal-previa i { width:5px; height:5px; margin-right:5px; }
+  .sistema .barra-sistema .identidade { font-size:18px; }
+}
+@media(max-width: 356px) {
+  .barra-sistema .identidade img { display:none; }
+  .sinal-previa { font-size:10px; }
+}
+@container (max-width: 1050px) {
+  .pagina .detalhe-indicadores { grid-template-columns: 1fr 1fr; }
+  .pagina .detalhe-indicadores article:last-child { grid-column:1/-1; }
+  .pagina .cards-resumo a { flex-direction:column; align-items:start; padding:16px; gap:10px; }
+  .pagina .atalhos-ejc { grid-template-columns: 1fr 1fr; }
+  .pagina .atalhos-ejc article { grid-row:span 2; }
+  .pagina .eventos { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .sistema .pagina .destaque { aspect-ratio:auto; min-height:265px; }
+  .sistema .pagina .destaque h1 { font-size:clamp(42px,6vw,56px); }
+}
+@container (max-width: 790px) {
+  .pagina .eventos { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pagina .detalhe-indicadores, .pagina .atalhos-ejc, .gestao .graficos, .gestao .duas { grid-template-columns: 1fr; }
+  .pagina .atalhos-ejc article { grid-row:auto; }
+  .pagina .cards-resumo, .gestao .indicadores, .gestao .edicoes { grid-template-columns: 1fr 1fr; }
+  .pagina .evento { padding-inline:14px; }
+  .sistema .pagina .destaque { background-position: right bottom; }
+  .sistema .pagina .destaque .resumo { flex-wrap:wrap; font-size:14px; }
+  .previa-ejc .cenario { grid-template-columns:1fr; max-width:480px; margin-inline:auto; }
+  .sistema .gestao .topo-gestao { flex-wrap:wrap; }
+  .sistema .gestao .topo-gestao > div:first-child { flex-basis:100%; }
+  .sistema .gestao .resumo-meses { grid-template-columns:repeat(3,1fr); }
+}
+@container (max-width: 370px) {
+  .pagina .eventos { grid-template-columns: 1fr; }
+}
+@media print {
+  .sistema { padding:0; background:white; }
+  .sistema :is(.barra-sistema, #menu-lateral, .fundo-menu, .guia-ejc) { display:none; }
+  .sistema .conteudo-sistema { margin:0; min-height:0; container-type:normal; padding:0; }
+}

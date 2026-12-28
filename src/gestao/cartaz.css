@@ -1,0 +1,35 @@
+@page {
+  margin: 0;
+}
+.poster.cartaz-ejc {
+  margin: 0 auto; padding: 0 0 18px; overflow: hidden;
+  border: 1px solid #dfe7dd; border-radius: 20px; color: var(--tinta);
+  background: linear-gradient(155deg,#fff9e9,white 46%,#f7faf4 100%);
+  text-align: center; break-inside: avoid;
+}
+.cartaz-ejc .faixa-cartaz {
+  height: 8px; background: linear-gradient(90deg, #f1b71a 20%, #4384dc 20% 40%, #ed822c 40% 60%, #40a473 60% 80%, #db5254 80%);
+}
+.cartaz-ejc .simbolo-ejc { margin: 18px auto 6px; }
+.poster.cartaz-ejc p.igrejinha { margin: 0; font-size: 10px; font-weight: 770; color: #71511d; letter-spacing: .08em; text-transform: uppercase; }
+.poster.cartaz-ejc h2 { font: 780 16px Manrope,sans-serif; color: var(--verde); margin: 14px 0 10px; }
+.poster.cartaz-ejc h3 { font: 580 clamp(1.6rem,3.1vw,2.3rem)/1.1 var(--titulo); letter-spacing: -.045em; color: var(--tinta); margin: 4px 0; }
+.poster.cartaz-ejc .data-cartaz { font-size: 15px; font-weight: 650; margin: 4px 0 17px; }
+.caixa-qr {
+  background: white; width: min(72%,295px); border: 1px solid #c5dacd;
+  border-radius: 16px; margin: 0 auto 18px; overflow: hidden; aspect-ratio: 1;
+}
+.poster.cartaz-ejc .qr { display: block; width: 100%; height: auto; }
+.qr-gerando { display: grid; place-items: center; height: 100%; }
+.cartaz-ejc .convite { color: var(--verde); font-size: 20px; font-weight: 830; letter-spacing: -.035em; }
+.cartaz-ejc .orientacao { color: var(--suave); font-size: 14px; line-height: 1.55; margin: 5px 0 16px; }
+.cartaz-ejc .rodape-cartaz { margin: 12px 0 0; font-size: 12px; font-weight: 620; color: #5b695c; }
+.poster.cartaz-ejc .pontos { display: flex; justify-content: center; gap: 9px; }
+.poster.cartaz-ejc .pontos i { display: block; width: 11px; height: 11px; border-radius: 50%; }
+@media print {
+  .poster.cartaz-ejc { width: 100%; max-width: 17cm; padding-bottom: 24px; }
+  .poster.cartaz-ejc .caixa-qr { width: 11cm; }
+  .poster.cartaz-ejc h3 { font-size: 34pt; }
+  .poster.cartaz-ejc .data-cartaz { font-size: 17pt; }
+  .poster.cartaz-ejc .simbolo-ejc { width: 58px; height: 55px; }
+}
