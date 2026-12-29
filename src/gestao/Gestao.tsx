@@ -6,13 +6,14 @@ import { Alerta } from "./Comum";
 import { Visao, Frequencia } from "./Indicadores";
 import { Jovens } from "./Jovens";
 import { Edicoes } from "./Edicoes";
+import { Turma } from "./Turma";
 import { Chamadas } from "./Chamadas";
 import { Navegacao, secoes } from "./Navegacao";
 import { api, ErroAPI, mensagem } from "./api";
 
 function rotaAtual() {
   const [pagina, item] = location.hash.slice(1).split("/");
-  const secao = secoes.find((s) => s.rota === pagina) ?? secoes[0]!;
+  const secao = secoes.find((s) => s.rota === (pagina === "inscricoes" ? "jovens" : pagina)) ?? secoes[0]!;
   return { ...secao, item };
 }
 
@@ -82,6 +83,9 @@ export default function Gestao() {
     <><Alerta texto={erro} /><button className="acao" onClick={() => void atualizar()}>Tentar novamente</button></>
     : "Carregando gestão…"}</div>;
 
+  const edicao = painel.edicoes.find((ed) => ed.ano === Number(rota.item))
+    ?? painel.edicoes.find((ed) => ed.ano === painel.gestao)
+    ?? painel.edicoes[0];
   const referencia = ano ?? painel.gestao;
   const anos = painel.edicoes.map((ed) => ed.ano).filter((ano) => ano >= 2000);
   const selecionado = painel.eventos.find((e) => e.id === Number(rota.item))
@@ -100,13 +104,21 @@ export default function Gestao() {
                 {anos.map((v) => <option key={v} value={v}>{v}</option>)}
               </select>
             </label>}
+          {rota.rota === "circulos" && edicao && <label className="ano"><CalendarDays size={17} />
+            <select aria-label="Edição dos círculos" value={edicao.ano}
+              onChange={(e) => { location.hash = "circulos/" + e.target.value; }}>
+              {painel.edicoes.map((ed) => <option key={ed.ano} value={ed.ano}>{ed.numero}º EJC · {ed.ano}</option>)}
+            </select>
+          </label>}
           {rota.rota === "inicio" && <a className="acao" href="#jovens/novo"><UsersRound size={17} />Cadastrar jovem</a>}
         </div>
         <Alerta texto={erro} />
         {rota.rota === "inicio" && <Visao painel={painel} ano={referencia} />}
-        {(rota.rota === "jovens" || rota.rota === "inscricoes") &&
-          <Jovens key={rota.rota + rota.item} painel={painel} atualizar={atualizar} inscricoes={rota.rota === "inscricoes"} />}
-        {rota.rota === "edicoes" && <Edicoes painel={painel} atualizar={atualizar} />}
+        {rota.rota === "jovens" &&
+          <Jovens key={location.hash} painel={painel} atualizar={atualizar} />}
+        {rota.rota === "circulos" && (edicao ? <Turma key={location.hash} painel={painel} edicao={edicao} atualizar={atualizar} />
+          : <a href="#edicoes" className="acao">Cadastrar a primeira edição</a>)}
+        {rota.rota === "edicoes" && <Edicoes key={location.hash} ano={Number(rota.item)} painel={painel} atualizar={atualizar} />}
         {rota.rota === "presencas" && (selecionado ?
           <Chamadas key={selecionado.id} painel={painel} evento={selecionado} atualizar={atualizar} /> :
           <section className="painel"><h3>Sem Encontrões neste ano</h3>

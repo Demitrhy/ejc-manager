@@ -6,7 +6,7 @@ O menu lateral fica visível desde a tela inicial. No computador, o botão no to
 
 O tour começa automaticamente ao abrir o sistema. Use **Avançar**, **Voltar**, os segmentos da barra de progresso ou as teclas ← e →. **Pular tour** e **Esc** encerram o guia. O botão **Tour pelo projeto** no topo permite recomeçar.
 
-Na prévia, as 13 etapas mostram o calendário, o painel, as edições e os círculos, a ficha de inscrição, a seleção, os jovens, o histórico de serviço, a chamada, a leitura do QR Code, a recepção, a frequência anual e os cadastros recentes. A etapa do celular permite interromper o tour para simular a leitura. No site público, as etapas da equipe usam exemplos ilustrativos. Após o acesso à gestão, o guia percorre as telas autorizadas.
+Na prévia, as 14 etapas mostram o calendário, o painel, as edições e os círculos, a ficha de inscrição, a seleção, os jovens, o histórico de serviço, a chamada, a leitura do QR Code, a recepção, a frequência anual e os cadastros recentes. A etapa do celular permite interromper o tour para simular a leitura. No site público, as etapas da equipe usam exemplos ilustrativos. Após o acesso à gestão, o guia percorre as telas autorizadas.
 
 | Acesso | Finalidade |
 | --- | --- |
@@ -27,10 +27,10 @@ Na prévia, as 13 etapas mostram o calendário, o painel, as edições e os cír
 ## Cadastrar ou inscrever um jovem
 
 - **Jovens** permite cadastrar quem já participou do EJC. Procure primeiro pelo nome, como a pessoa prefere ser chamada, comunidade ou pelo final do telefone. Pessoas da mesma família podem compartilhar o telefone. Uma nova ficha com o mesmo nome normalizado, data de nascimento e telefone é tratada como duplicada.
-- **Edições e círculos** permite criar outras edições, verificar a distribuição dos jovens e abrir ou encerrar o formulário de inscrição. O cadastro inicial usa o 10º EJC em 2026 como referência e assume o 11º em 2027. Confira a numeração antes da carga definitiva.
-- **Inscrições** permite à equipe registrar uma ficha ou acompanhar as recebidas pelo site. Para compartilhar o formulário, abra a edição em **Edições e círculos** e copie o link. O formulário começa fechado. A resposta pública preserva o sigilo das fichas que a equipe já recebeu.
+- **Edições** permite criar outras edições, verificar a distribuição dos jovens e abrir ou encerrar o formulário de inscrição. O cadastro inicial usa o 10º EJC em 2026 como referência e assume o 11º em 2027. Confira a numeração antes da carga definitiva.
+- **Jovens** reúne as fichas da equipe e as recebidas pelo link público. Use o filtro **Candidatos do EJC** para ver quem está no processo de seleção. Com o período aberto em **Edições**, clique em **Abrir ficha pública** para compartilhar o cadastro.
 - O formulário coleta nome completo, como a pessoa prefere ser chamada, sexo, nascimento, telefone, endereço, comunidade e pastorais. A consulta envia apenas o CEP ao [ViaCEP](https://viacep.com.br/). Confira o resultado, informe o número, acrescente o complemento se necessário e use o preenchimento manual quando o serviço estiver indisponível.
-- Para passar de candidato a encontrista, abra a inscrição e clique em **Editar**. No passo **EJC**, confirme que o jovem participou do encontro, altere a situação para **Ativo** e escolha o círculo. Se a cor estiver em conferência, deixe-a pendente e ajuste a ficha antes de abrir a frequência. A inscrição anterior integra o histórico.
+- Para passar de candidato a encontrista, abra a inscrição e clique em **Avaliar inscrição**. Na ficha, confirme que o jovem participou do encontro, altere a situação para **Ativo** e escolha o círculo. Se a cor estiver em conferência, deixe-a pendente e ajuste a ficha antes de abrir a frequência. A inscrição anterior integra o histórico.
 - Na ficha de um participante, a situação pode ser **Ativo**, **Afastado** ou **Inativo**. A frequência mensal é registrada separadamente.
 
 ## Registrar serviço e coordenação
@@ -38,6 +38,24 @@ Na prévia, as 13 etapas mostram o calendário, o painel, as edições e os cír
 A gestão vigente é definida por `ANO_GESTAO` no [wrangler.jsonc](../wrangler.jsonc). O seletor de ano dos relatórios só altera a consulta. A interface e a API liberam o histórico quando o ano do EJC de origem é anterior ao da gestão.
 
 Em 2027, o bloco aparece para quem já fez o EJC até 2026. Para quem fez em 2027, ficará disponível quando a gestão passar a 2028. Cadastre primeiro as edições de origem e serviço. Cada função ocupa uma linha, com o ano e a equipe ou pasta. A Coordenação Geral exige apenas a edição. As respostas negativas ficam distintas das perguntas sem resposta.
+
+## Cadastro de jovens e líderes
+
+As três etapas são **Dados pessoais**, **Endereço** e **Igreja**. Em **Cadastrar jovem**, o campo **Tipo de cadastro** permite registrar um participante ou um candidato à edição aberta. Selecione a turma em **Jovens** antes de cadastrar jovens de outras edições. Para editar a situação, o círculo ou o histórico, abra a ficha e clique em **Participação e histórico**.
+
+Em **Dados pessoais**, escolha **Enviar foto** ou toque em um dos seis avatares. Confira a prévia circular. O sistema aceita JPG, PNG ou WebP de até 10 MB, recorta o centro da imagem e salva uma cópia de 320 × 320 pixels. Se deixar o campo em branco, a equipe verá as iniciais da pessoa.
+
+Em **Jovens**, abra a ficha e escolha **Editar** para trocar a foto, selecionar outro avatar ou usar **Remover**. Conclua as três etapas e clique em **Salvar cadastro**. A equipe autenticada pode ver as fotos. A prévia usa dados temporários, mantidos na aba enquanto estiver aberta.
+
+Na etapa Endereço, digite o CEP. Informe o número da casa e, se quiser, o complemento. Para corrigir o endereço encontrado, use **Corrigir**. Se o CEP for geral ou se a busca falhar, complete o endereço manualmente. Na prévia, o botão **Usar CEP de exemplo** demonstra o preenchimento mesmo sem conexão.
+
+## Turmas, círculos e responsáveis
+
+Em **Edições**, use **Ver jovens** para consultar a turma. Clique na cor para filtrar os nomes ou em **Círculos e líderes** para administrar as lideranças.
+
+Em **Círculos e líderes**, selecione a edição e use **Criar círculo** para definir a primeira liderança. Escolha uma pessoa já cadastrada ou use **Cadastrar líder** e confirme a cor e a função após salvar a ficha. Para incluir mais responsáveis, clique em **Adicionar líder** no cartão da cor. O lápis edita a função. A lixeira ao lado do nome remove o vínculo daquela pessoa com o círculo e a edição.
+
+Na etapa **Igreja** do cadastro, o jovem escolhe a cor pelos nomes dos líderes e coordenadores. A opção de indicar o círculo depois permite concluir a ficha em caso de dúvida. Em **Jovens**, a equipe pode conferir a escolha e atualizar a ficha. Um círculo sem responsáveis mantém os vínculos antigos e volta a aceitar novos jovens quando a equipe adicionar um líder.
 
 ## Preparar a entrada pelo QR Code
 

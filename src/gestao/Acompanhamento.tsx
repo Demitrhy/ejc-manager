@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowRight, ArrowUpRight, CalendarDays, Church, Download, FileCheck2, Filter, ListChecks, QrCode, Search, UserRoundCheck, Users, UserRoundPlus } from "lucide-react";
 import { circulos, cores, ehParticipante, rotulos } from "../../shared/gestao";
 import type { Evento, Painel, Resumo } from "../../shared/gestao";
+import { ImagemPerfil } from "./FotoPerfil";
 import { Circulo } from "./Comum";
 import { normalizar, percentual, hora } from "./api";
 import { formatarData } from "../datas";
@@ -58,12 +59,14 @@ export function Recentes({ painel }: Pick<Props,"painel">) {
       <table><thead><tr><th>Jovem</th><th>Comunidade</th><th>Edição</th><th>Círculo</th><th>Situação</th><th aria-label="Abrir cadastro" /></tr></thead>
         <tbody>
           {lista.slice(0,mais ? undefined : 5).map((j) => <tr key={j.id}>
-            <td><a className="nome-jovem" href={"#" + (ehParticipante(j.situacao) ? "jovens/" : "inscricoes/") + j.id}>{j.nome}</a>
-              <small>{j.chamado}</small></td>
+            <td><a className="nome-jovem" href={"#jovens/" + j.id}>
+              <ImagemPerfil nome={j.nome} valor={j.perfil} id={j.id} versao={j.versao}/>
+              <span>{j.nome}<small>{j.chamado}</small></span>
+            </a></td>
             <td>{j.comunidade}</td><td>{painel.edicoes.find((ed) => ed.ano === j.ano)?.numero}º EJC · {j.ano}</td>
-            <td>{ehParticipante(j.situacao) ? <Circulo cor={j.circulo} /> : "—"}</td>
+            <td><Circulo cor={j.circulo} /></td>
             <td><span className={"selo " + j.situacao}>{rotulos[j.situacao]}</span></td>
-            <td><a href={"#" + (ehParticipante(j.situacao) ? "jovens/" : "inscricoes/") + j.id}
+            <td><a href={"#jovens/" + j.id}
               aria-label={"Abrir ficha de " + j.nome}><ArrowUpRight size={16} /></a></td>
           </tr>)}
         </tbody>
@@ -137,9 +140,9 @@ export function ResumoGeral({ painel, ano, mostrarQR }: Props) {
   const lista = painel.frequencia.filter((j) => j.eventoId === evento?.id);
   const total = lista.filter((j) => j.registrado).length;
   const itens = [
-    { titulo:"Jovens ativos", valor:ativos.length, nota:painel.jovens.length + " cadastros no total", Icone:Users, rota:"jovens" },
+    { titulo:"Jovens ativos", valor:ativos.length, nota:painel.jovens.length + " cadastros no total", Icone:Users, rota:"jovens/ativos" },
     { titulo:"Com pastoral", valor:comPastoral.length, nota:ativos.length ? percentual(comPastoral.length,ativos.length) + " dos ativos" : "Entre os ativos", Icone:Church, rota:"jovens" },
-    { titulo:"Inscrições do EJC", valor:inscricoes.length, nota:"Edição de " + ano, Icone:FileCheck2, rota:"inscricoes" },
+    { titulo:"Candidatos do EJC", valor:inscricoes.length, nota:"Edição de " + ano, Icone:FileCheck2, rota:"jovens/pendentes/" + ano },
     { titulo:"Presenças", valor:total, nota:evento ? formatarData(evento.data).extensa + " · " + lista.length + " esperados" : "Aguardando chamada", Icone:UserRoundCheck, rota:"presencas" },
   ];
   return (
@@ -170,9 +173,9 @@ export function ResumoGeral({ painel, ano, mostrarQR }: Props) {
           <span className="atalho-icone"><QrCode size={28} /></span>
           <span><strong>Chamada e QR Code</strong><small>Cartaz do Encontrão e confirmação pelo celular.</small></span><ArrowUpRight size={19} />
         </button>
-        <a href={mostrarQR ? "#inscricao" : "/inscricao"} className="ir-inscricao">
+        <a href={"#jovens/pendentes/" + ano} className="ir-inscricao">
           <span className="atalho-icone"><ListChecks size={27} /></span>
-          <span><strong>Ficha de inscrição</strong><small>Abra o formulário para o próximo EJC.</small></span><ArrowUpRight size={19} />
+          <span><strong>Candidatos do EJC</strong><small>Acompanhe as fichas recebidas pela equipe.</small></span><ArrowUpRight size={19} />
         </a>
       </div>
     </section>

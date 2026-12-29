@@ -67,6 +67,7 @@ type Props = { painel: Painel; evento: Evento; atualizar: () => Promise<void> };
 
 export function Chamadas({ painel, evento, atualizar }: Props) {
   const [modal, setModal] = useState<"abrir" | "fechar" | "qr">();
+  const [recepcao, selecionar] = useState<Esperado>();
   const [horas, setHoras] = useState(4);
   const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
@@ -76,6 +77,7 @@ export function Chamadas({ painel, evento, atualizar }: Props) {
   const [ocupado, setOcupado] = useState(false);
   const [ultima, setUltima] = useState("");
   const lista = listaEvento(painel, evento);
+  const selecionado = recepcao && lista.find((j) => j.id === recepcao.id);
   const ativos = painel.jovens.filter((j) => j.situacao === "ativo" && j.ano <= Number(evento.data.slice(0,4)));
   const filtrados = lista.filter((j) =>
     normalizar(j.nome + " " + j.chamado).includes(normalizar(busca)) &&
@@ -87,6 +89,7 @@ export function Chamadas({ painel, evento, atualizar }: Props) {
     try {
       if (pessoa) {
         const r = await api<{ registrado: number }>("gestao/recepcao", { token: evento.token, jovem: pessoa.id });
+        selecionar(undefined);
         setUltima(pessoa.chamado + " · Presença confirmada às " + hora(r.registrado));
       } else {
         await api("gestao/" + acao, acao === "abrir" ? { id: evento.id, horas } : { id: evento.id, token: evento.token });
@@ -97,7 +100,7 @@ export function Chamadas({ painel, evento, atualizar }: Props) {
     finally { setOcupado(false); }
   }
 
-  const fechar = () => { setModal(undefined); setErro(""); };
+  const fechar = () => { if (!ocupado) { selecionar(undefined); setModal(undefined); setErro(""); } };
   return <>
     <div className="cabecalho-secao">
       <select aria-label="Encontrão" className="escolha-evento" value={evento.id}
@@ -118,7 +121,7 @@ export function Chamadas({ painel, evento, atualizar }: Props) {
     </div>
     <p className="apoio">{evento.aberta ? "Frequência aberta até " + hora(evento.limite!) + " · Atualização a cada 15 segundos" :
       evento.iniciado ? "Frequência encerrada" : "A frequência está fechada."}</p>
-    {!modal && <Alerta texto={erro} />}
+    {!modal && !recepcao && <Alerta texto={erro} />}
     {!evento.iniciado ? <section className="painel vazio"><QrCode size={35} />
       <h3>{ativos.length} jovens ativos na lista inicial</h3>
       <p>Confira os cadastros e entregue os códigos pessoais antes de abrir a entrada.</p>
@@ -150,13 +153,29 @@ export function Chamadas({ painel, evento, atualizar }: Props) {
                 <td>{j.registrado ? hora(j.registrado) + (j.origem === "qr" ? " · QR" : " · Recepção") : "—"}</td>
                 <td>{j.registrado ? <span className="selo"><Check size={13} /> Presente</span> :
                   !evento.aberta ? "Ausente" : <button className="secundario" disabled={ocupado}
-                    onClick={() => { if (confirm("Confirmar presença de " + j.nome + " pela recepção?")) void executar("recepcao", j); }}>
+                    onClick={() => { setErro(""); selecionar(j); }}>
                     Confirmar na recepção
                   </button>}</td>
               </tr>)}</tbody>
             </table></div>}
         </section>
       </>}
+    {recepcao && <Modal titulo="Confirmar presença?" fechar={fechar}>
+      <div className="presenca-pessoa">
+        <span aria-hidden="true">{recepcao.nome.trim().split(/\s+/).slice(0,2).map((parte) => parte[0]).join("").toUpperCase()}</span>
+        <div><h3>{recepcao.nome}</h3>
+          <p>EJC {recepcao.ano} · <Circulo cor={recepcao.circulo} /></p></div>
+      </div>
+      <p>Encontrão de <strong>{evento.data.split("-").reverse().join("/")}</strong> · Recepção</p>
+      <Alerta texto={erro} />
+      <div className="botoes">
+        <button className="secundario" autoFocus disabled={ocupado} onClick={fechar}>Cancelar</button>
+        <button className="acao" disabled={ocupado || !evento.aberta || !selecionado || !!selecionado.registrado}
+          onClick={() => void executar("recepcao", recepcao)}><Check size={17}/>{ocupado ? "Registrando…" : "Confirmar presença"}</button>
+      </div>
+      {!evento.aberta ? <p role="status">A chamada foi encerrada.</p> :
+        !selecionado ? <p role="status">Atualize a lista da recepção.</p> : selecionado.registrado ? <p role="status">Presença já registrada.</p> : null}
+    </Modal>}
     {modal === "abrir" && <Modal titulo="Abrir frequência" fechar={fechar}>
       <form onSubmit={(e) => { e.preventDefault(); void executar("abrir"); }}>
         <p>{formatarData(evento.data).extensa} · {evento.iniciado && lista.length ? lista.length + " jovens da chamada original." : ativos.length + " jovens ativos."}</p>

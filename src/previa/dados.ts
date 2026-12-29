@@ -1,5 +1,5 @@
-import type { Cadastro, Detalhe, Edicao, Evento, Esperado, Painel, Resumo } from "../../shared/gestao";
-import { circulos, ehParticipante } from "../../shared/gestao";
+import type { Cadastro, Detalhe, Edicao, Evento, Esperado, Grupo, Painel, Resumo } from "../../shared/gestao";
+import { avatares, circulos, ehParticipante } from "../../shared/gestao";
 import type { Calendario } from "../../shared/calendario";
 import { ErroAPI } from "../gestao/api";
 
@@ -14,6 +14,7 @@ const datas = ["01-31","02-28","03-28","04-25","05-30","06-27","07-25","08-29","
 const edicoes: Edicao[] = [2027, 2026, 2025, 2024, 2023, 2022].map((ano) =>
   ({ ano, numero: ano - 2016, aberta: Number(ano === 2027) }));
 const lista: Detalhe[] = [];
+const grupos: Grupo[] = [];
 const codigos = new Map<string, string>();
 const eventos: Evento[] = [];
 const frequencia: Esperado[] = [];
@@ -29,6 +30,7 @@ function modelo(i: number): Detalhe {
   const situacao = inscrito ? (["inscrito","avaliacao","selecionado"] as const)[i%3]! : "ativo";
   const circulo = inscrito ? null : circulos.find((_,n) => i < [10,22,33,45,56][n]!)!;
   return {
+    perfil: avatares[i % avatares.length],
     id: String(i+1), versao: crypto.randomUUID(), chamado, nome: chamado + " " + sobrenomes[(Math.floor(i / nomes.length) + i * 2) % sobrenomes.length],
     sexo: "N", nascimento: "200" + (i%6) + "-08-18", telefone: "8590000" + String(i+1).padStart(4,"0"),
     comunidade: comunidades[(i * 3 + Math.floor(i/5)) % comunidades.length]!,
@@ -70,6 +72,7 @@ let pessoa: Detalhe | undefined;
 
 export function reiniciar() {
   pessoa = undefined;
+  grupos.splice(0);
   lista.splice(0);
   eventos.splice(0);
   frequencia.splice(0);
@@ -82,6 +85,18 @@ export function reiniciar() {
     const jovem = modelo(i);
     lista.push(jovem);
     if (i < 56) codigos.set(jovem.id, i === 10 ? codigoExemplo : "EJCJOVEM" + "23456789"[Math.floor(i / 8)] + "23456789"[i % 8] + "22");
+  }
+  for (const ed of edicoes) {
+    for (const cor of circulos) {
+      const lider = ed.ano === 2027
+        ? lista.find((j) => j.situacao === "ativo" && j.circulo === cor)
+        : lista.find((j) => j.ano === ed.ano && j.circulo === cor);
+      if (lider) grupos.push({ ano: ed.ano, cor, responsavel: lider.id, papel: "lider" });
+      if (ed.ano === 2027 && cor === circulos[0]) {
+        const outro = lista.find((j) => j.situacao === "ativo" && j.circulo === cor && j.id !== lider?.id);
+        if (outro) grupos.push({ ano: ed.ano, cor, responsavel: outro.id, papel: "coordenador" });
+      }
+    }
   }
   // Intercala círculos e inscrições no início da lista de cadastros recentes.
   const ordem = [0, 57, 18, 27, 40];
@@ -124,13 +139,14 @@ export function painelExemplo(ano = 2027): Painel {
   const jovens = lista.map((j): Resumo => ({
     ...j, engajado: Number(j.pastorais.length > 0), comCodigo: Number(codigos.has(j.id)), finalTelefone: j.telefone.slice(-4),
   }));
-  return { gestao: 2027, jovens, edicoes, eventos: doAno,
+  return { gestao: 2027, jovens, edicoes, grupos, eventos: doAno,
+    servicos: lista.flatMap((j) => j.atuacoes.map((a) => ({ ...a, jovem:j.id }))),
     frequencia: frequencia.filter((p) => doAno.some((e) => e.id === p.eventoId)) };
 }
 
 export function modeloInscricao() {
   const jovem = modelo(70);
-  return { ...jovem, nome:"Isabela Reis da Silva", chamado:"Isa", sexo:"F" as const,
+  return { ...jovem, perfil: null, nome:"Isabela Reis da Silva", chamado:"Isa", sexo:"F" as const,
     pastorais:["Juventude"], situacao:"inscrito" as const, ano:edicoes.find((ed) => ed.aberta)?.ano ?? 2027 };
 }
 
@@ -157,6 +173,21 @@ export function simular(rota: string, envio: unknown, metodo: string) {
     return structuredClone(painelExemplo(filtro));
   }
   if (rota === "sessao") return { acesso: metodo !== "DELETE" };
+  if (rota === "gestao/circulos") {
+    const grupo = envio as Grupo;
+    const anterior = grupos.find((g) => g.ano === grupo.ano && g.cor === grupo.cor && g.responsavel === grupo.responsavel);
+    if (metodo === "DELETE") {
+      if (!anterior || anterior.papel !== grupo.papel) return falha("A liderança mudou. Confira os nomes.");
+      grupos.splice(grupos.indexOf(anterior), 1);
+      return { removido: true };
+    }
+    const lider = lista.find((j) => j.id === grupo.responsavel);
+    if (!lider || !ehParticipante(lider.situacao) || lider.ano > grupo.ano ||
+        (grupo.ano >= 2027 && lider.situacao !== "ativo")) return falha("Escolha um responsável da edição ou de um ano anterior.");
+    if (anterior) Object.assign(anterior, grupo);
+    else grupos.push(grupo);
+    return grupo;
+  }
   if (rota === "gestao/edicoes") {
     if (edicoes.some((e) => e.ano === ano || e.numero === Number(body.numero))) return falha("Edição ou ano já cadastrado.");
     edicoes.unshift({ ano, numero:Number(body.numero), aberta:0 });
@@ -169,7 +200,14 @@ export function simular(rota: string, envio: unknown, metodo: string) {
     edicao.aberta = Number(body.aberta);
     return { aberta: edicao.aberta };
   }
-  if (rota === "inscricoes" && metodo === "GET") return edicoes.filter((e) => e.aberta);
+  if (rota === "inscricoes" && metodo === "GET") {
+    return edicoes.filter((e) => e.aberta).map((e) => ({
+      ano: e.ano, numero: e.numero,
+      liderancas: grupos.filter((g) => g.ano === e.ano).map((g) => ({
+        cor: g.cor, papel: g.papel, nome: lista.find((j) => j.id === g.responsavel)?.chamado,
+      })),
+    }));
+  }
   if (rota === "inscricoes" || rota.startsWith("gestao/jovens")) {
     const i = lista.findIndex((j) => j.id === alvo);
     const atual = lista[i];
@@ -180,10 +218,16 @@ export function simular(rota: string, envio: unknown, metodo: string) {
     }
     if (metodo === "GET") return atual ? structuredClone(atual) : falha("Ficha indisponível.");
     const ficha = (rota === "inscricoes" ? { ...modeloInscricao(), ...envio as Cadastro } : envio) as Cadastro;
+    const mudou = atual?.circulo !== ficha.circulo || atual?.ano !== ficha.ano ||
+      (ehParticipante(ficha.situacao) && !ehParticipante(atual.situacao));
+    if (mudou && ficha.circulo && !grupos.some((g) => g.ano === ficha.ano && g.cor === ficha.circulo)) {
+      return falha("Cadastre o círculo e seu responsável antes de vincular o jovem.");
+    }
     const repetido = lista.some((j) => j.nome === ficha.nome && j.nascimento === ficha.nascimento && j.telefone === ficha.telefone && j.id !== atual?.id);
-    if (repetido) return falha("Essa ficha já consta na demonstração. Confira a lista de inscrições.");
+    if (repetido) return falha("Essa ficha já consta na demonstração. Confira a lista de Jovens.");
     const id = atual?.id ?? crypto.randomUUID();
-    const registro: Detalhe = { ...ficha, id, versao:crypto.randomUUID(),
+    const registro: Detalhe = { ...ficha, perfil: ficha.perfil === undefined ? atual?.perfil ?? null : ficha.perfil,
+      id, versao:crypto.randomUUID(),
       inscricoes: [...(atual?.inscricoes ?? []).filter((r) => r.ano !== ano),
         { ano, situacao:ehParticipante(ficha.situacao) ? "participou" : ficha.situacao }] };
     if (atual) lista[i] = registro;

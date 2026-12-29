@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { maxCaracteresFoto } from "../shared/gestao";
 import { bodyLimit } from "hono/body-limit";
 import { EncontraoController } from "./Controllers/EncontraoController";
 import { gestaoController } from "./Controllers/GestaoController";
@@ -15,7 +16,14 @@ import { PresencaService } from "./Services/PresencaService";
 
 const app = new Hono<Ambiente>();
 
-app.use("/api/*", bodyLimit({ maxSize: 48 * 1024, onError: (c) => c.json({ erro: "Ficha muito grande." }, 413) }));
+app.use("/api/*", (c, next) => {
+  const ficha = (c.req.method === "POST" && ["/api/inscricoes", "/api/gestao/jovens"].includes(c.req.path))
+    || (c.req.method === "PUT" && /^\/api\/gestao\/jovens\/[^/]+$/.test(c.req.path));
+  return bodyLimit({
+    maxSize: 48 * 1024 + (ficha ? maxCaracteresFoto : 0),
+    onError: (c) => c.json({ erro: "Ficha muito grande." }, 413),
+  })(c, next);
+});
 app.use("/api/*", async (c, next) => {
   c.header("Cache-Control", "private, no-store");
   if (c.req.method !== "GET") {

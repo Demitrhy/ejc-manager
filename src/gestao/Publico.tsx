@@ -4,7 +4,6 @@ import type { FormEvent, ReactNode } from "react";
 import type { Edicao, Entrada } from "../../shared/gestao";
 import { formatarData } from "../datas";
 import { Alerta, Circulo, Marca } from "./Comum";
-import { Navegacao } from "./Navegacao";
 import { Formulario } from "./Cadastro";
 import { api, hora, mensagem } from "./api";
 
@@ -57,24 +56,24 @@ export function Inscricao() {
   useEffect(() => {
     api<Edicao[]>("inscricoes").then(setEdicoes).catch((e) => setErro(mensagem(e)));
   }, []);
-  const ficha = (
+  return (
     <Publico compacto={sucesso || !edicoes?.length}>
+      <div className="marca-ficha"><img width="40" height="38" alt="" src="/ejc.svg" /> EJC {edicoes?.[0]?.ano}</div>
       <p className="legenda">Paróquia Nossa Senhora da Assunção</p>
       <h1>{sucesso ? "Ficha recebida" : "Inscrição para o EJC"}</h1>
+      {import.meta.env.MODE === "previa" && <p className="apoio">Demonstração · Dados fictícios</p>}
+      {import.meta.env.MODE === "previa" && location.hash === "#inscricao/equipe" && !document.body.hasAttribute("data-cadastro") &&
+        <a className="link" href={sucesso ? "#jovens/pendentes/" + edicoes?.[0]?.ano : "#jovens"}>
+          <ArrowLeft size={16}/> Voltar a Jovens
+        </a>}
       <Alerta texto={erro} />
       {sucesso ? <><CheckCircle2 className="positivo" size={42} />
-        {import.meta.env.MODE === "previa"
-          ? <p>Inscrição simulada. Veja a ficha na lista de inscrições da equipe.</p>
-          : <p>Agradecemos sua inscrição! A equipe de Fichas vai avaliar sua inscrição e entrar em contato.</p>}
-        {import.meta.env.MODE === "previa" && <a className="acao" href="#inscricoes">Ver inscrições</a>}
-        <a className="acao" href="/">Voltar ao calendário</a></> :
+        <p>{import.meta.env.MODE === "previa" ? "Simulação concluída com dados fictícios." :
+          "A equipe de Fichas vai avaliar sua inscrição e entrar em contato."}</p></> :
         edicoes?.length ? <Formulario edicoes={edicoes} inscricao concluir={() => setSucesso(true)} /> :
         !erro && <p role="status">{edicoes ? "As inscrições estão fechadas. Acompanhe a divulgação da próxima edição pela paróquia." : "Consultando inscrições…"}</p>}
-      {import.meta.env.DEV && edicoes?.length === 0 &&
-        <a className="acao" href="/previa.html#inscricao">Ver ficha de demonstração</a>}
     </Publico>
   );
-  return import.meta.env.MODE === "previa" ? ficha : <Navegacao ambiente="publico">{ficha}</Navegacao>;
 }
 
 export function Presenca({ eventoDemo, codigoDemo, atualizar }: { eventoDemo?: string; codigoDemo?: string; atualizar?: () => void } = {}) {

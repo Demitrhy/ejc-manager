@@ -1,0 +1,82 @@
+.imagem-perfil {
+  --diametro: 38px;
+  display: inline-grid;
+  place-items: center;
+  width: var(--diametro);
+  height: var(--diametro);
+  flex: none;
+  vertical-align: middle;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e7f1e9;
+  color: var(--verde);
+  font-size: calc(var(--diametro) * .34);
+  font-weight: 780;
+  letter-spacing: -.04em;
+  line-height: 1;
+}
+.imagem-perfil > img, .avatar-ejc { display: block; width: 100%; height: 100%; object-fit: cover; }
+.avatar-ejc { background: url("./avatares.png") no-repeat; background-size: 300% 200%; }
+
+.ficha fieldset.escolha-perfil {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  padding: 18px;
+  border-radius: 14px;
+  background: #f6f8f4;
+  border: 1px solid var(--linha);
+}
+.previa-perfil, .titulo-perfil, .acoes-perfil, .opcoes-avatar { display: flex; align-items: center; }
+.previa-perfil { gap: 16px; flex: 1 0 auto; }
+.previa-perfil > .imagem-perfil {
+  --diametro: 86px;
+  outline: 1px solid #d4e4d6;
+  border: 3px solid white;
+  background-color: #e0eee2;
+}
+.titulo-perfil { font-weight: 790; font-size: 15px; gap: 8px; }
+.titulo-perfil small, .previa-perfil .ajuda { color: var(--suave); font-size: 12px; font-weight: 520; }
+.acoes-perfil { margin-block: 8px 4px; gap: 12px; flex-wrap: wrap; }
+.acoes-perfil .secundario { min-height: 37px; font-size: 13px; padding: 0 13px; gap: 7px; }
+.acoes-perfil .link { font-size: 13px; font-weight: 720; }
+.selecao-avatar { flex: 1 1 272px; min-width: 0; }
+.selecao-avatar > span { display: block; font-size: 13px; font-weight: 700; margin-bottom: 11px; }
+.opcoes-avatar { justify-content: space-between; gap: 7px; }
+.opcoes-avatar button {
+  display: flex;
+  position: relative;
+  max-width: 47px;
+  min-width: 0;
+  flex: 1;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.opcoes-avatar .imagem-perfil { --diametro: 100%; }
+.opcoes-avatar button:hover, .opcoes-avatar button:focus-visible { outline-color: #87b1a0; }
+.opcoes-avatar button[aria-pressed="true"] { outline-color: var(--verde); }
+.opcoes-avatar svg {
+  position: absolute; bottom: -3px; right: -3px;
+  border-radius: 50%; padding: 2px; background: var(--verde); color: white;
+}
+.escolha-perfil .erro { flex-basis: 100%; margin: 0; }
+
+@media (max-width: 640px) {
+  .ficha fieldset.escolha-perfil { padding: 14px; gap: 18px; }
+  .previa-perfil { gap: 13px; flex: 1 1 100%; }
+  .previa-perfil > .imagem-perfil { --diametro: 72px; }
+  .acoes-perfil { gap: 8px; }
+  .acoes-perfil .secundario { padding: 0 9px; }
+  .selecao-avatar { flex-basis: 100%; }
+  .opcoes-avatar { gap: 8px; max-width: 330px; }
+  .opcoes-avatar button { max-width: 44px; }
+}
+@media (max-width: 390px) {
+  .previa-perfil > .imagem-perfil { --diametro: 58px; }
+  .previa-perfil .ajuda { font-size: 11px; }
+  .opcoes-avatar { gap: 6px; }
+}

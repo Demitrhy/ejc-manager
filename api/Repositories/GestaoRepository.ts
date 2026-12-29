@@ -1,7 +1,12 @@
-import type { Cadastro, Detalhe, Edicao, Evento, Esperado, Resumo } from "../../shared/gestao";
+import type { Cadastro, Detalhe, Edicao, Evento, Esperado, Grupo, Painel, Resumo } from "../../shared/gestao";
+import listarServicos from "../Scripts/listarServicos.sql";
+import listarCirculos from "../Scripts/listarCirculos.sql";
+import removerLider from "../Scripts/removerLider.sql";
+import salvarCirculo from "../Scripts/salvarCirculo.sql";
 import edicoes from "../Scripts/edicoes.sql";
 import abertas from "../Scripts/edicoesAbertas.sql";
 import resumoJovens from "../Scripts/resumoJovens.sql";
+import fotoJovem from "../Scripts/fotoJovem.sql";
 import porId from "../Scripts/jovemPorId.sql";
 import cadastrar from "../Scripts/cadastrarJovem.sql";
 import atualizar from "../Scripts/atualizarJovem.sql";
@@ -21,9 +26,13 @@ type Linha = Omit<Detalhe, "endereco" | "pastorais" | "atuacoes" | "inscricoes" 
 };
 
 export interface IGestaoRepository {
-  painel(ano: number): Promise<{ edicoes: Edicao[]; jovens: Resumo[]; eventos: Evento[]; frequencia: Esperado[] }>;
+  painel(ano: number): Promise<Omit<Painel, "gestao">>;
+  grupos(): Promise<Grupo[]>;
+  removerLider(grupo: Grupo): Promise<boolean>;
+  salvarCirculo(grupo: Grupo, gestao: number): Promise<boolean>;
   edicoes(abertas?: boolean): Promise<Edicao[]>;
   obter(id: string): Promise<Detalhe | null>;
+  foto(id: string): Promise<string | null>;
   salvar(item: Registro): Promise<boolean>;
   criarEdicao(ano: number, numero: number): Promise<boolean>;
   alterarInscricoes(ano: number, aberta: boolean): Promise<boolean>;
@@ -34,18 +43,41 @@ export class GestaoRepository implements IGestaoRepository {
   constructor(private readonly db: D1Database) {}
 
   async painel(ano: number) {
-    const [ed, pessoas, eventos, registros] = await this.db.batch([
+    const [ed, pessoas, eventos, registros, grupos, servicos] = await this.db.batch([
       this.db.prepare(edicoes), this.db.prepare(resumoJovens),
-      this.db.prepare(chamadas).bind(ano), this.db.prepare(frequencia).bind(ano),
+      this.db.prepare(chamadas).bind(ano), this.db.prepare(frequencia).bind(ano), this.db.prepare(listarCirculos), this.db.prepare(listarServicos),
     ]);
     return {
+      servicos: servicos!.results as Painel["servicos"],
+      grupos: grupos!.results as Grupo[],
       edicoes: ed!.results as Edicao[], jovens: pessoas!.results as Resumo[],
       eventos: eventos!.results as Evento[], frequencia: registros!.results as Esperado[],
     };
   }
 
+  async grupos() {
+    return (await this.db.prepare(listarCirculos).all<Grupo>()).results;
+  }
+
+  async removerLider({ ano, cor, responsavel, papel }: Grupo) {
+    const resultado = await this.db.prepare(removerLider).bind(ano, cor, responsavel, papel).run();
+    return resultado.meta.changes === 1;
+  }
+
+  async salvarCirculo(grupo: Grupo, gestao: number) {
+    const { ano, cor, responsavel, papel } = grupo;
+    const resultado = await this.db.prepare(salvarCirculo).bind(ano, cor, responsavel, papel, gestao).run();
+    return resultado.meta.changes === 1;
+  }
+
   async edicoes(somenteAbertas = false) {
-    return (await this.db.prepare(somenteAbertas ? abertas : edicoes).all<Edicao>()).results;
+    if (!somenteAbertas) return (await this.db.prepare(edicoes).all<Edicao>()).results;
+    const linhas = await this.db.prepare(abertas).all<Omit<Edicao, "liderancas"> & { liderancas: string }>();
+    return linhas.results.map((e) => ({ ...e, liderancas: JSON.parse(e.liderancas) as Edicao["liderancas"] }));
+  }
+
+  async foto(id: string) {
+    return this.db.prepare(fotoJovem).bind(id).first<string>("perfil");
   }
 
   async obter(id: string): Promise<Detalhe | null> {
@@ -64,7 +96,8 @@ export class GestaoRepository implements IGestaoRepository {
     const params = [
       j.id, j.identidade, versao, j.nome, j.chamado, j.sexo, j.nascimento, j.telefone,
       JSON.stringify(j.endereco), j.comunidade, JSON.stringify(j.pastorais),
-      j.participante ? j.ano : null, j.circulo, j.participante ? j.situacao : null, JSON.stringify(j.negativas),
+      j.participante ? j.ano : null, j.participante ? j.circulo : null, j.participante ? j.situacao : null, JSON.stringify(j.negativas),
+      j.perfil ?? null,
     ];
     const jovem = j.versao
       ? this.db.prepare(atualizar).bind(...params, j.versao)
@@ -72,7 +105,8 @@ export class GestaoRepository implements IGestaoRepository {
     // A versão nova também condiciona as escritas filhas em caso de disputa ou duplicidade.
     const comandos = [jovem];
     if (!j.participante || j.versao) {
-      comandos.push(this.db.prepare(inscrever).bind(j.id, versao, j.ano, j.participante ? "participou" : j.situacao));
+      comandos.push(this.db.prepare(inscrever).bind(j.id, versao, j.ano, j.participante ? "participou" : j.situacao,
+        j.participante ? null : j.circulo));
     }
     if (j.versao) comandos.push(this.db.prepare(limpar).bind(j.id, versao));
     if (j.atuacoes.length) comandos.push(this.db.prepare(historico).bind(j.id, versao, JSON.stringify(j.atuacoes)));

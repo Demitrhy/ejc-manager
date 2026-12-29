@@ -9,12 +9,12 @@ const Gestao = lazy(() => import("./gestao/Gestao"));
 const Inscricao = lazy(() => import("./gestao/Publico").then((m) => ({ default: m.Inscricao })));
 const Presenca = lazy(() => import("./gestao/Publico").then((m) => ({ default: m.Presenca })));
 const rotas: Record<string, React.ComponentType> = {
-  "/gestao": Gestao, "/inscricao": Inscricao, "/presenca": Presenca,
+  "/gestao": Gestao, "/cadastro": Inscricao, "/inscricao": Inscricao, "/presenca": Presenca,
 };
 const endereco = location.pathname.replace(/\/$/, "");
 const Tela = rotas[endereco] ?? App;
 const titulos: Record<string,string> = {
-  "/gestao": "Gestão de jovens", "/inscricao": "Inscrição para o Encontro", "/presenca": "Presença no Encontrão",
+  "/gestao": "Gestão de jovens", "/cadastro": "Cadastro do jovem", "/inscricao": "Inscrição para o Encontro", "/presenca": "Presença no Encontrão",
 };
 if (titulos[endereco]) document.title = titulos[endereco] + " · EJC 2027";
 createRoot(document.getElementById("root")!).render(

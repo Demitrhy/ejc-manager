@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
-  CalendarDays, CalendarRange, ChartColumn, ClipboardCheck, ClipboardList,
+  CircleDot, CalendarDays, CalendarRange, ChartColumn, ClipboardCheck, 
   Compass, House, LayoutDashboard, LockKeyhole, LogOut, Menu, PanelLeftClose, PanelLeftOpen,
-  RefreshCcw, ScanLine, UserRoundPlus, UsersRound, X,
+  RefreshCcw, ScanLine, UsersRound, X,
 } from "lucide-react";
 import { Tour } from "./Tour";
 import "./navegacao.css";
@@ -11,8 +11,8 @@ import "./navegacao.css";
 export const secoes = [
   { rota: "inicio", titulo: "Visão geral", Icone: LayoutDashboard },
   { rota: "jovens", titulo: "Jovens", Icone: UsersRound },
-  { rota: "inscricoes", titulo: "Inscrições", Icone: ClipboardList },
-  { rota: "edicoes", titulo: "Edições e círculos", Icone: CalendarDays },
+  { rota: "edicoes", titulo: "Edições", Icone: CalendarDays },
+  { rota: "circulos", titulo: "Círculos e líderes", Icone: CircleDot },
   { rota: "presencas", titulo: "Chamada e QR Code", Icone: ClipboardCheck },
   { rota: "frequencia", titulo: "Frequência anual", Icone: ChartColumn },
 ] as const;
@@ -20,7 +20,6 @@ export const secoes = [
 const paroquia = [
   { rota: "site", titulo: "Início", Icone: House },
   { rota: "calendario", titulo: "Calendário", Icone: CalendarRange },
-  { rota: "inscricao", titulo: "Ficha de inscrição", Icone: UserRoundPlus },
 ];
 const cartaz = { rota: "qr", titulo: "Simular QR Code", Icone: ScanLine };
 
@@ -34,8 +33,8 @@ type Props = {
 
 function paginaAtual(ambiente: Ambiente) {
   const rota = location.hash.slice(1).split("/")[0];
-  if (ambiente === "publico" && location.pathname.startsWith("/inscricao")) return "inscricao";
   if (ambiente === "publico" && location.pathname.startsWith("/gestao")) return rota || "inicio";
+  if (rota === "inscricoes") return "jovens";
   if (rota === "celular") return "qr";
   return rota || (ambiente === "gestao" ? "inicio" : "site");
 }
@@ -44,7 +43,6 @@ function endereco(rota: string, ambiente: Ambiente) {
   if (ambiente === "previa") return "#" + rota;
   if (rota === "site") return "/";
   if (rota === "calendario") return "/#calendario";
-  if (rota === "inscricao") return "/inscricao";
   return (ambiente === "gestao" ? "" : "/gestao") + "#" + rota;
 }
 

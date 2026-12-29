@@ -61,6 +61,18 @@ dialog.janela.larga { width: min(790px, 96%); padding: 26px 31px 29px; }
 .inteiro { grid-column: 1 / -1; }
 .ficha fieldset { border: none; margin: 0; padding: 0; }
 .ficha fieldset legend { padding: 0; margin-bottom: 12px; }
+.escolha-circulo { min-width: 0; }
+.opcoes-circulo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 8px; }
+.ficha .opcoes-circulo label.opcao {
+  border: 1px solid var(--linha); background: #fff; border-radius: 10px; padding: 12px;
+  min-width: 0; min-height: 54px; gap: 11px; line-height: 1.4;
+}
+.opcoes-circulo .cor { font-weight: 780; }
+.opcoes-circulo small { display: block; color: var(--suave); font-size: 13px; margin-top: 4px; overflow-wrap: anywhere; }
+.ficha .opcoes-circulo label:hover { border-color: #8cb0a1; }
+.ficha .opcoes-circulo label:has(:checked) { background: #eff8f2; border-color: var(--verde); }
+.ficha .opcoes-circulo label:has(:disabled) { cursor: default; }
+.escolha-circulo .link { margin-top: 10px; }
 .ficha fieldset .linha { gap: 30px; }
 .ficha p.ajuda { margin: 0; font-size: 13px; align-self: center; }
 .botoes { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 28px; }

@@ -1,13 +1,16 @@
-import type { Cadastro, Detalhe, Edicao, Painel } from "../../shared/gestao";
-import { ehParticipante } from "../../shared/gestao";
-import { Falha, resumo } from "../Infrastructure/validacao";
+import type { Cadastro, Detalhe, Edicao, Grupo, Painel } from "../../shared/gestao";
+import { ehParticipante, prefixoFoto } from "../../shared/gestao";
+import { Falha, resumo, conferirFoto } from "../Infrastructure/validacao";
 import type { IGestaoRepository } from "../Repositories/GestaoRepository";
 
 export interface IGestaoService {
   painel(ano: number): Promise<Painel>;
-  abertas(): Promise<Pick<Edicao, "ano" | "numero">[]>;
+  abertas(): Promise<Pick<Edicao, "ano" | "numero" | "liderancas">[]>;
   detalhe(id: string): Promise<Detalhe>;
+  foto(id: string): Promise<Uint8Array<ArrayBuffer>>;
   salvar(dados: Cadastro, id?: string, publico?: boolean): Promise<string>;
+  removerLider(grupo: Grupo): Promise<void>;
+  salvarCirculo(grupo: Grupo): Promise<void>;
   criarEdicao(ano: number, numero: number): Promise<void>;
   alterarInscricoes(ano: number, aberta: boolean): Promise<void>;
   emitirCodigo(id: string): Promise<string>;
@@ -21,6 +24,12 @@ export class GestaoService implements IGestaoService {
   }
 
   async abertas() { return this.repo.edicoes(true); }
+
+  async foto(id: string) {
+    const imagem = await this.repo.foto(id);
+    if (!imagem) throw new Falha("Foto indisponível.", 404);
+    return conferirFoto(imagem);
+  }
 
   async detalhe(id: string) {
     const item = await this.repo.obter(id);
@@ -38,7 +47,12 @@ export class GestaoService implements IGestaoService {
       throw new Falha("Confira a data de nascimento e o ano do EJC.");
     }
     if (participante && dados.ano > this.gestao) throw new Falha("A edição de origem deve ser até o ano da gestão.");
-    if (!participante && dados.circulo) throw new Falha("Confirme a participação antes de definir o círculo.");
+    if (dados.circulo && (anterior?.circulo !== dados.circulo || anterior.ano !== dados.ano || (participante && !ehParticipante(anterior.situacao)))) {
+      const grupos = await this.repo.grupos();
+      if (!grupos.some((g) => g.ano === dados.ano && g.cor === dados.circulo)) {
+        throw new Falha("Crie o círculo com um responsável em Edições e círculos.", 409);
+      }
+    }
     if (anterior) {
       if (dados.versao !== anterior.versao) throw new Falha("O cadastro mudou. Abra a ficha novamente.", 409);
       if (ehParticipante(anterior.situacao) && (!participante || dados.ano !== anterior.ano)) {
@@ -71,11 +85,26 @@ export class GestaoService implements IGestaoService {
     const nome = dados.nome.normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").toLowerCase();
     const identidade = await resumo([nome, dados.nascimento, dados.telefone].join("|"));
     const jovemId = id ?? crypto.randomUUID();
-    const salvo = await this.repo.salvar({ ...dados, id: jovemId, identidade, participante });
+    const perfil = dados.perfil === undefined ? anterior?.perfil ?? null : dados.perfil;
+    if (perfil?.startsWith(prefixoFoto)) conferirFoto(perfil);
+    const salvo = await this.repo.salvar({ ...dados, perfil, id: jovemId, identidade, participante });
     if (!salvo && !publico) {
       throw new Falha("Já existe uma ficha com esses dados ou ela mudou. Confira o cadastro antes de continuar.", 409);
     }
     return jovemId;
+  }
+
+  async removerLider(grupo: Grupo) {
+    if (!await this.repo.removerLider(grupo)) throw new Falha("A liderança mudou. Atualize a edição e confira os nomes.", 409);
+  }
+
+  async salvarCirculo(grupo: Grupo) {
+    const lider = await this.detalhe(grupo.responsavel);
+    if (!ehParticipante(lider.situacao) || lider.ano > grupo.ano ||
+        (grupo.ano >= this.gestao && lider.situacao !== "ativo")) {
+      throw new Falha("Escolha um encontrista da edição ou de um ano anterior. Para edições atuais e futuras, escolha um jovem ativo.");
+    }
+    if (!await this.repo.salvarCirculo(grupo, this.gestao)) throw new Falha("Confira a edição e o responsável.", 409);
   }
 
   async criarEdicao(ano: number, numero: number) {

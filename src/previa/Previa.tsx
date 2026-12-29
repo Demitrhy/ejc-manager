@@ -14,7 +14,7 @@ import "./previa.css";
 
 function destino() {
   const nome = location.hash.slice(1).split("/")[0] || "site";
-  if (["site","calendario","inscricao","qr","celular"].includes(nome)) return nome;
+  if (["site","calendario","ficha-tour","inscricao","qr","celular"].includes(nome)) return nome;
   return "gestao";
 }
 
@@ -46,6 +46,7 @@ function Previa() {
     };
   }, []);
 
+  if (tela === "inscricao" || document.body.hasAttribute("data-cadastro")) return <Inscricao />;
   const painel = painelExemplo();
   const qr = () => { location.hash = "qr"; };
   const inicial = tela === "site" || tela === "calendario";
@@ -60,7 +61,7 @@ function Previa() {
         cadastros: <Recentes painel={painel} />,
       }} />}
       {telefone && <Celular />}
-      {tela === "inscricao" && <Inscricao />}
+      {tela === "ficha-tour" && <Inscricao />}
       {tela === "gestao" && <Gestao />}
     </Navegacao>
   </div>;

@@ -21,7 +21,7 @@ const pacote = await build({
       b.onResolve({filter:/^\/encontrao\.webp$/},()=>({ path:"/encontrao.webp", external:true }));
     }
   }],
-  loader:{ ".woff2":"dataurl" },
+  loader:{ ".png":"dataurl", ".woff2":"dataurl" },
 });
 const js = pacote.outputFiles.find((f) => f.path.endsWith(".js")).text
   .replaceAll("/ejc.svg",marca).replaceAll(/<\/script/gi,"<\\/script");
@@ -35,3 +35,5 @@ const documento = `<!doctype html><html lang="pt-BR"><head>
 <body><div id="raiz"></div><script>${js}</script></body></html>`;
 writeFileSync("previa.html", documento);
 console.log("Prévia interativa gerada em previa.html");
+
+writeFileSync("cadastro.html", documento.replace("<body>", "<body data-cadastro>").replace("Prévia interativa", "Cadastro do jovem · Prévia"));
